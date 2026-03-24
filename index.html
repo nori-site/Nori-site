@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NORI · Mueble Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── TOKENS ─────────────────────────────────────────────── */
+    :root {
+      --white:   #F9F7F4;
+      --black:   #111010;
+      --gray-1:  #1E1D1D;
+      --gray-2:  #2E2D2C;
+      --gray-3:  #6B6865;
+      --gray-4:  #BDBAB6;
+      --gray-5:  #E8E5E0;
+      --accent:  #C9A97A;       /* warm champagne gold */
+      --accent-d:#9E7D52;
+      --f-display: 'Cormorant Garamond', Georgia, serif;
+      --f-body:    'Outfit', sans-serif;
+      --ease:    cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── RESET ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: var(--f-body);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── UTILITY ─────────────────────────────────────────────── */
+    .container {
+      width: min(1200px, 92%);
+      margin-inline: auto;
+    }
+    .accent-line {
+      display: inline-block;
+      width: 40px;
+      height: 1px;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-right: 12px;
+    }
+    .tag {
+      font-family: var(--f-body);
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* ── FADE IN ─────────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s var(--ease), transform .8s var(--ease);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ══════════════════════════════════════════════════════════
+       NAV
+    ══════════════════════════════════════════════════════════ */
+    nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 5%;
+      transition: background .4s var(--ease), padding .4s var(--ease);
+    }
+    nav.scrolled {
+      background: rgba(249,247,244,.92);
+      backdrop-filter: blur(12px);
+      padding: 14px 5%;
+      box-shadow: 0 1px 0 var(--gray-5);
+    }
+    .logo {
+      font-family: var(--f-display);
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      color: var(--black);
+    }
+    .logo span {
+      display: block;
+      font-family: var(--f-body);
+      font-size: .62rem;
+      font-weight: 400;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--gray-3);
+      margin-top: -2px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: .8rem;
+      font-weight: 400;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gray-2);
+      transition: color .25s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      font-size: .78rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      border: 1px solid var(--black);
+      color: var(--black);
+      background: transparent;
+      cursor: pointer;
+      transition: background .25s, color .25s;
+    }
+    .nav-cta:hover { background: var(--black); color: var(--white); }
+
+    /* mobile hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 1.5px;
+      background: var(--black);
+      transition: transform .3s, opacity .3s;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════════════════ */
+    #hero {
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 140px 6% 80px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) .2s forwards;
+    }
+    .hero-h1 {
+      font-family: var(--f-display);
+      font-size: clamp(2.6rem, 4.2vw, 4rem);
+      font-weight: 300;
+      line-height: 1.18;
+      letter-spacing: -.01em;
+      color: var(--black);
+      max-width: 560px;
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) .35s forwards;
+    }
+    .hero-h1 em {
+      font-style: italic;
+      color: var(--accent-d);
+    }
+    .hero-sub {
+      margin-top: 28px;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--gray-3);
+      max-width: 400px;
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) .5s forwards;
+    }
+    .hero-actions {
+      margin-top: 44px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) .65s forwards;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 14px 36px;
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--f-body);
+      font-size: .82rem;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1px solid var(--black);
+      transition: background .28s, color .28s;
+    }
+    .btn-primary:hover { background: var(--gray-2); }
+    .btn-ghost {
+      font-size: .82rem;
+      font-weight: 400;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gray-3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color .25s;
+    }
+    .btn-ghost::after {
+      content: '→';
+      transition: transform .25s;
+    }
+    .btn-ghost:hover { color: var(--black); }
+    .btn-ghost:hover::after { transform: translateX(4px); }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gray-5);
+      z-index: 0;
+    }
+    /* Geometric pattern background for hero image area */
+    .hero-right::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 59px,
+          rgba(0,0,0,.04) 59px,
+          rgba(0,0,0,.04) 60px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 59px,
+          rgba(0,0,0,.04) 59px,
+          rgba(0,0,0,.04) 60px
+        );
+      z-index: 1;
+    }
+    .hero-img-wrapper {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px;
+    }
+    /* SVG illustration placeholder – elegant room sketch */
+    .hero-illustration {
+      width: 100%;
+      max-width: 500px;
+      opacity: 0;
+      animation: fadeUp 1.1s var(--ease) .5s forwards;
+    }
+    .hero-badge {
+      position: absolute;
+      bottom: 48px;
+      left: 40px;
+      z-index: 3;
+      background: var(--white);
+      padding: 20px 24px;
+      border-left: 2px solid var(--accent);
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) .8s forwards;
+    }
+    .hero-badge p {
+      font-family: var(--f-display);
+      font-size: 1.9rem;
+      font-weight: 300;
+      line-height: 1;
+    }
+    .hero-badge small {
+      font-size: .7rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--gray-3);
+    }
+    .hero-scroll {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) 1.1s forwards;
+    }
+    .hero-scroll span {
+      font-size: .65rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gray-3);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 44px;
+      background: linear-gradient(to bottom, var(--gray-4), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: .4; }
+      50%       { opacity: 1; }
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       PROBLEMS
+    ══════════════════════════════════════════════════════════ */
+    #problems {
+      background: var(--black);
+      padding: 110px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    #problems::before {
+      content: 'NORI';
+      position: absolute;
+      right: -2%;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--f-display);
+      font-size: clamp(8rem, 18vw, 18rem);
+      font-weight: 600;
+      color: rgba(255,255,255,.025);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .problems-header {
+      color: var(--white);
+      margin-bottom: 72px;
+    }
+    .problems-header .tag { color: var(--accent); }
+    .problems-header h2 {
+      font-family: var(--f-display);
+      font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+      font-weight: 300;
+      color: var(--white);
+      margin-top: 16px;
+      line-height: 1.2;
+    }
+    .problems-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .problem-card {
+      padding: 48px 40px;
+      border: 1px solid rgba(255,255,255,.08);
+      position: relative;
+      overflow: hidden;
+      transition: border-color .3s;
+    }
+    .problem-card:hover { border-color: var(--accent); }
+    .problem-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width .5s var(--ease);
+    }
+    .problem-card:hover::before { width: 100%; }
+    .problem-num {
+      font-family: var(--f-display);
+      font-size: 4rem;
+      font-weight: 300;
+      color: rgba(201,169,122,.15);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+    .problem-icon {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 20px;
+      color: var(--accent);
+    }
+    .problem-card h3 {
+      font-family: var(--f-display);
+      font-size: 1.55rem;
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+    .problem-card p {
+      font-size: .9rem;
+      line-height: 1.7;
+      color: var(--gray-4);
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       SERVICES
+    ══════════════════════════════════════════════════════════ */
+    #services {
+      padding: 120px 0;
+      background: var(--white);
+    }
+    .section-header { margin-bottom: 72px; }
+    .section-header h2 {
+      font-family: var(--f-display);
+      font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-top: 16px;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+    }
+    .service-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--gray-5);
+      padding: 52px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      cursor: default;
+      transition: background .35s;
+    }
+    .service-card:hover { background: var(--black); }
+    .service-card:hover .service-title,
+    .service-card:hover .service-desc,
+    .service-card:hover .service-arrow { color: var(--white); }
+    .service-card:hover .service-num { color: rgba(255,255,255,.07); }
+    .service-card:hover .service-icon { color: var(--accent); }
+    .service-num {
+      position: absolute;
+      top: 24px; right: 32px;
+      font-family: var(--f-display);
+      font-size: 5rem;
+      font-weight: 300;
+      color: rgba(0,0,0,.06);
+      line-height: 1;
+      pointer-events: none;
+      transition: color .35s;
+    }
+    .service-icon {
+      width: 36px;
+      height: 36px;
+      color: var(--gray-3);
+      transition: color .35s;
+    }
+    .service-title {
+      font-family: var(--f-display);
+      font-size: 1.8rem;
+      font-weight: 400;
+      line-height: 1.15;
+      transition: color .35s;
+    }
+    .service-desc {
+      font-size: .9rem;
+      line-height: 1.7;
+      color: var(--gray-3);
+      transition: color .35s;
+      max-width: 340px;
+    }
+    .service-arrow {
+      margin-top: auto;
+      font-size: .78rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--gray-3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color .35s, gap .25s;
+    }
+    .service-card:hover .service-arrow { gap: 14px; }
+
+    /* ══════════════════════════════════════════════════════════
+       PROCESS
+    ══════════════════════════════════════════════════════════ */
+    #process {
+      padding: 120px 0;
+      background: var(--gray-5);
+      position: relative;
+      overflow: hidden;
+    }
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 72px;
+      position: relative;
+    }
+    .process-steps::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(to right, var(--accent), var(--gray-4));
+      z-index: 0;
+    }
+    .step {
+      position: relative;
+      z-index: 1;
+      padding: 0 20px 40px;
+      text-align: center;
+    }
+    .step-dot {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+      font-family: var(--f-display);
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--accent);
+      transition: background .3s, color .3s;
+    }
+    .step:hover .step-dot { background: var(--accent); color: var(--white); }
+    .step h3 {
+      font-family: var(--f-display);
+      font-size: 1.35rem;
+      font-weight: 400;
+      margin-bottom: 12px;
+    }
+    .step p {
+      font-size: .88rem;
+      line-height: 1.7;
+      color: var(--gray-3);
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       BENEFITS
+    ══════════════════════════════════════════════════════════ */
+    #benefits {
+      padding: 120px 0;
+      background: var(--white);
+    }
+    .benefits-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .benefits-visual {
+      position: relative;
+      height: 480px;
+    }
+    .ben-box {
+      position: absolute;
+      background: var(--gray-5);
+    }
+    .ben-box-1 {
+      inset: 0 60px 60px 0;
+      background: var(--black);
+      display: flex;
+      align-items: flex-end;
+      padding: 32px;
+    }
+    .ben-box-1 p {
+      font-family: var(--f-display);
+      font-size: 2.4rem;
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1.15;
+    }
+    .ben-box-1 p em { font-style: italic; color: var(--accent); }
+    .ben-box-2 {
+      width: 200px;
+      height: 200px;
+      right: 0;
+      bottom: 0;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ben-box-2 svg { width: 64px; height: 64px; color: var(--white); }
+    .ben-box-3 {
+      width: 110px;
+      height: 110px;
+      top: -16px;
+      right: 80px;
+      background: var(--gray-5);
+      border: 1px solid var(--gray-4);
+    }
+
+    .benefits-list { display: flex; flex-direction: column; gap: 0; }
+    .benefit-item {
+      display: flex;
+      gap: 24px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--gray-5);
+    }
+    .benefit-item:first-child { border-top: 1px solid var(--gray-5); }
+    .benefit-icon-wrap {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--gray-4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      transition: background .3s, border-color .3s;
+    }
+    .benefit-item:hover .benefit-icon-wrap {
+      background: var(--black);
+      border-color: var(--black);
+      color: var(--white);
+    }
+    .benefit-text h3 {
+      font-family: var(--f-display);
+      font-size: 1.3rem;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+    .benefit-text p { font-size: .88rem; line-height: 1.65; color: var(--gray-3); }
+
+    /* ══════════════════════════════════════════════════════════
+       CONTACT / FORM
+    ══════════════════════════════════════════════════════════ */
+    #contacto {
+      padding: 120px 0;
+      background: var(--black);
+      position: relative;
+      overflow: hidden;
+    }
+    #contacto::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,169,122,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .contact-info .tag { color: var(--accent); }
+    .contact-info h2 {
+      font-family: var(--f-display);
+      font-size: clamp(2.2rem, 3.2vw, 3rem);
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1.2;
+      margin: 18px 0 28px;
+    }
+    .contact-info p {
+      font-size: .95rem;
+      line-height: 1.75;
+      color: var(--gray-4);
+      margin-bottom: 40px;
+    }
+    .contact-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .contact-detail a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: .88rem;
+      letter-spacing: .06em;
+      color: var(--gray-4);
+      transition: color .25s;
+    }
+    .contact-detail a:hover { color: var(--accent); }
+    .contact-detail svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* FORM */
+    .form-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      padding: 48px 44px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      font-size: .7rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--gray-4);
+    }
+    input, select, textarea {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--white);
+      font-family: var(--f-body);
+      font-size: .92rem;
+      font-weight: 300;
+      padding: 13px 16px;
+      outline: none;
+      transition: border-color .25s, background .25s;
+      width: 100%;
+    }
+    input::placeholder, textarea::placeholder { color: var(--gray-3); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      background: rgba(255,255,255,.08);
+    }
+    select option { background: var(--gray-1); color: var(--white); }
+    textarea { resize: vertical; min-height: 110px; }
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent);
+      border: none;
+      color: var(--black);
+      font-family: var(--f-body);
+      font-size: .82rem;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .3s;
+      margin-top: 8px;
+    }
+    .btn-submit:hover { background: var(--accent-d); color: var(--white); }
+    .form-note {
+      margin-top: 16px;
+      font-size: .75rem;
+      color: var(--gray-3);
+      text-align: center;
+      line-height: 1.6;
+    }
+    /* success state */
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 48px 0;
+    }
+    .form-success svg { width: 52px; height: 52px; color: var(--accent); margin: 0 auto 20px; }
+    .form-success h3 {
+      font-family: var(--f-display);
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+    .form-success p { font-size: .9rem; color: var(--gray-4); line-height: 1.7; }
+
+    /* ══════════════════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════════════════ */
+    footer {
+      background: var(--black);
+      border-top: 1px solid rgba(255,255,255,.07);
+      padding: 40px 0;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-logo {
+      font-family: var(--f-display);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: .06em;
+    }
+    footer p {
+      font-size: .75rem;
+      color: var(--gray-3);
+      letter-spacing: .06em;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       WHATSAPP FLOAT
+    ══════════════════════════════════════════════════════════ */
+    .wa-float {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      z-index: 200;
+      width: 54px;
+      height: 54px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(37,211,102,.35);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .wa-float:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(37,211,102,.45); }
+    .wa-float svg { width: 26px; height: 26px; color: #fff; }
+
+    /* ══════════════════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .problems-grid { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      .process-steps { grid-template-columns: repeat(2,1fr); }
+      .process-steps::before { display: none; }
+      .benefits-layout { grid-template-columns: 1fr; }
+      .benefits-visual { height: 320px; }
+      .contact-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      #hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-left { padding: 120px 5% 60px; }
+      .hero-right { height: 320px; }
+      .hero-scroll { display: none; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .form-row { grid-template-columns: 1fr; }
+      .form-card { padding: 32px 24px; }
+      .process-steps { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .process-steps { grid-template-columns: 1fr; }
+      .hero-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ───────────────────────────────────────── -->
+  <nav id="navbar">
+    <a href="#hero" class="logo">
+      NORI
+      <span>Mueble Studio</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#services">Servicios</a></li>
+      <li><a href="#process">Proceso</a></li>
+      <li><a href="#benefits">Nosotros</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+    <a href="#contacto" class="nav-cta">Cotizar</a>
+    <button class="hamburger" aria-label="Menú" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ── HERO ──────────────────────────────────────── -->
+  <section id="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="accent-line"></span>
+        <span class="tag">Diseño · Fabricación · Instalación</span>
+      </div>
+      <h1 class="hero-h1">
+        Diseñamos y fabricamos muebles a medida que <em>transforman</em> tu espacio sin complicaciones
+      </h1>
+      <p class="hero-sub">
+        Cada pieza, pensada exactamente para ti. Del boceto a la instalación, te acompañamos en cada paso.
+      </p>
+      <div class="hero-actions">
+        <a href="#contacto" class="btn-primary">Solicitar cotización</a>
+        <a href="#process" class="btn-ghost">Ver cómo trabajamos</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-img-wrapper">
+        <!-- Elegant room line illustration -->
+        <svg class="hero-illustration" viewBox="0 0 520 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Room walls -->
+          <path d="M60 360 L60 80 L460 80 L460 360" stroke="#2E2D2C" stroke-width="1" fill="none"/>
+          <path d="M60 360 L460 360" stroke="#2E2D2C" stroke-width="1"/>
+          <!-- Floor line -->
+          <line x1="60" y1="300" x2="460" y2="300" stroke="#BDBAB6" stroke-width=".5"/>
+          <!-- Perspective lines -->
+          <line x1="60" y1="80" x2="260" y2="180" stroke="#BDBAB6" stroke-width=".5" stroke-dasharray="4 4"/>
+          <line x1="460" y1="80" x2="260" y2="180" stroke="#BDBAB6" stroke-width=".5" stroke-dasharray="4 4"/>
+          <!-- Large wardrobe / closet left -->
+          <rect x="80" y="160" width="110" height="140" fill="none" stroke="#2E2D2C" stroke-width="1.2"/>
+          <line x1="135" y1="160" x2="135" y2="300" stroke="#2E2D2C" stroke-width=".8"/>
+          <circle cx="128" cy="230" r="3" fill="#C9A97A"/>
+          <circle cx="143" cy="230" r="3" fill="#C9A97A"/>
+          <!-- Shelf lines on closet -->
+          <line x1="81" y1="210" x2="134" y2="210" stroke="#BDBAB6" stroke-width=".6"/>
+          <line x1="136" y1="210" x2="189" y2="210" stroke="#BDBAB6" stroke-width=".6"/>
+          <line x1="81" y1="255" x2="134" y2="255" stroke="#BDBAB6" stroke-width=".6"/>
+          <!-- TV unit center -->
+          <rect x="210" y="220" width="140" height="80" fill="none" stroke="#2E2D2C" stroke-width="1.2"/>
+          <rect x="220" y="228" width="120" height="48" fill="none" stroke="#BDBAB6" stroke-width=".6"/>
+          <!-- TV screen -->
+          <rect x="225" y="233" width="110" height="38" fill="#1E1D1D" rx="1"/>
+          <line x1="260" y1="276" x2="260" y2="300" stroke="#2E2D2C" stroke-width=".8"/>
+          <line x1="300" y1="276" x2="300" y2="300" stroke="#2E2D2C" stroke-width=".8"/>
+          <!-- Legs of TV unit -->
+          <line x1="220" y1="300" x2="220" y2="308" stroke="#2E2D2C" stroke-width="1.2"/>
+          <line x1="350" y1="300" x2="350" y2="308" stroke="#2E2D2C" stroke-width="1.2"/>
+          <!-- Kitchen right -->
+          <rect x="380" y="200" width="70" height="100" fill="none" stroke="#2E2D2C" stroke-width="1.2"/>
+          <rect x="380" y="200" width="70" height="28" fill="none" stroke="#BDBAB6" stroke-width=".7"/>
+          <line x1="415" y1="200" x2="415" y2="300" stroke="#BDBAB6" stroke-width=".6"/>
+          <line x1="380" y1="258" x2="450" y2="258" stroke="#BDBAB6" stroke-width=".6"/>
+          <!-- Sink circle -->
+          <ellipse cx="396" cy="245" rx="10" ry="7" fill="none" stroke="#BDBAB6" stroke-width=".7"/>
+          <!-- Wall decor -->
+          <rect x="160" y="100" width="60" height="48" fill="none" stroke="#BDBAB6" stroke-width=".8"/>
+          <rect x="240" y="95" width="40" height="52" fill="none" stroke="#BDBAB6" stroke-width=".8"/>
+          <!-- Plant decoration -->
+          <line x1="340" y1="308" x2="340" y2="280" stroke="#6B6865" stroke-width=".8"/>
+          <ellipse cx="340" cy="270" rx="16" ry="12" fill="none" stroke="#6B6865" stroke-width=".8"/>
+          <ellipse cx="326" cy="278" rx="10" ry="7" fill="none" stroke="#6B6865" stroke-width=".6"/>
+          <ellipse cx="354" cy="275" rx="10" ry="7" fill="none" stroke="#6B6865" stroke-width=".6"/>
+          <!-- Gold accent marks -->
+          <rect x="80" y="155" width="110" height="5" fill="#C9A97A" opacity=".6"/>
+          <rect x="210" y="215" width="140" height="5" fill="#C9A97A" opacity=".6"/>
+          <rect x="380" y="195" width="70" height="5" fill="#C9A97A" opacity=".6"/>
+          <!-- NORI text watermark in illustration -->
+          <text x="262" y="190" font-family="Cormorant Garamond, serif" font-size="11" fill="#BDBAB6" text-anchor="middle" letter-spacing="4">NORI</text>
+        </svg>
+      </div>
+
+      <div class="hero-badge">
+        <small>proyectos realizados</small>
+        <p>+200</p>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <span>scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ── PROBLEMS ───────────────────────────────────── -->
+  <section id="problems">
+    <div class="container">
+      <div class="problems-header reveal">
+        <span class="tag"><span class="accent-line"></span>¿Te suena familiar?</span>
+        <h2>Sabemos lo que sientes<br>al buscar muebles</h2>
+      </div>
+      <div class="problems-grid">
+
+        <div class="problem-card reveal">
+          <div class="problem-num">01</div>
+          <svg class="problem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <h3>No sabes qué mueble elegir</h3>
+          <p>Demasiadas opciones, catálogos que no se adaptan, y medidas que nunca terminan de encajar con tu espacio real.</p>
+        </div>
+
+        <div class="problem-card reveal">
+          <div class="problem-num">02</div>
+          <svg class="problem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <h3>Miedo a invertir mal</h3>
+          <p>Gastar en un mueble que no dure, que no funcione o que simplemente no quede bien. Una decisión difícil de revertir.</p>
+        </div>
+
+        <div class="problem-card reveal">
+          <div class="problem-num">03</div>
+          <svg class="problem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h6M3 15h6"/>
+          </svg>
+          <h3>Espacios mal aprovechados</h3>
+          <p>Rincones vacíos, closets que nunca alcanzan o cocinas que se sienten pequeñas aunque el espacio esté ahí.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SERVICES ───────────────────────────────────── -->
+  <section id="services">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="tag"><span class="accent-line"></span>Lo que hacemos</span>
+        <h2>Cada espacio tiene<br>su solución ideal</h2>
+      </div>
+      <div class="services-grid">
+
+        <div class="service-card reveal">
+          <span class="service-num">01</span>
+          <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="2" y="3" width="20" height="14" rx="1"/><line x1="12" y1="3" x2="12" y2="17"/><path d="M2 8h10M12 8h10"/>
+          </svg>
+          <h2 class="service-title">Closets a medida</h2>
+          <p class="service-desc">Organizados para tu ropa, accesorios y estilo de vida. Máximo aprovechamiento desde el piso hasta el techo.</p>
+          <span class="service-arrow">Ver más →</span>
+        </div>
+
+        <div class="service-card reveal">
+          <span class="service-num">02</span>
+          <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><line x1="9" y1="21" x2="9" y2="9"/><line x1="15" y1="21" x2="15" y2="9"/>
+          </svg>
+          <h2 class="service-title">Cocinas integrales</h2>
+          <p class="service-desc">Funcionales, modernas y diseñadas para adaptarse a tu forma de cocinar. Cada cajón y módulo en su lugar perfecto.</p>
+          <span class="service-arrow">Ver más →</span>
+        </div>
+
+        <div class="service-card reveal">
+          <span class="service-num">03</span>
+          <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="2" y="7" width="20" height="13" rx="1"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+          </svg>
+          <h2 class="service-title">Muebles de TV</h2>
+          <p class="service-desc">Centros de entretenimiento que integran tecnología, almacenaje y estética en una sola pieza pensada para tu sala.</p>
+          <span class="service-arrow">Ver más →</span>
+        </div>
+
+        <div class="service-card reveal">
+          <span class="service-num">04</span>
+          <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <h2 class="service-title">Muebles personalizados</h2>
+          <p class="service-desc">Libreros, escritorios, cabeceras, mesas. Si lo puedes imaginar, nosotros lo diseñamos y fabricamos para ti.</p>
+          <span class="service-arrow">Ver más →</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROCESS ────────────────────────────────────── -->
+  <section id="process">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="tag"><span class="accent-line"></span>Así trabajamos</span>
+        <h2>Simple, claro,<br>sin sorpresas</h2>
+      </div>
+      <div class="process-steps">
+
+        <div class="step reveal">
+          <div class="step-dot">I</div>
+          <h3>Cuéntanos tu idea</h3>
+          <p>Escríbenos por WhatsApp o llena el formulario. Sin compromiso. Solo platícanos qué necesitas.</p>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-dot">II</div>
+          <h3>Diseñamos contigo</h3>
+          <p>Nuestro equipo crea el diseño personalizado, ajustamos hasta que sea exactamente lo que quieres.</p>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-dot">III</div>
+          <h3>Fabricamos</h3>
+          <p>Materiales de primera, procesos controlados y plazos cumplidos. Tu mueble toma forma.</p>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-dot">IV</div>
+          <h3>Instalamos</h3>
+          <p>Llegamos, instalamos y dejamos todo perfecto. Tú solo disfruta el resultado.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── BENEFITS ───────────────────────────────────── -->
+  <section id="benefits">
+    <div class="container">
+      <div class="benefits-layout">
+        <div class="benefits-visual reveal">
+          <div class="ben-box ben-box-1">
+            <p>Tu espacio,<br><em>perfectamente</em><br>pensado.</p>
+          </div>
+          <div class="ben-box ben-box-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="ben-box ben-box-3"></div>
+        </div>
+
+        <div>
+          <div class="section-header reveal">
+            <span class="tag"><span class="accent-line"></span>Por qué NORI</span>
+            <h2>Una experiencia<br>diferente</h2>
+          </div>
+          <div class="benefits-list">
+
+            <div class="benefit-item reveal">
+              <div class="benefit-icon-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </div>
+              <div class="benefit-text">
+                <h3>Diseño 100% personalizado</h3>
+                <p>No trabajamos con catálogos fijos. Cada proyecto parte de cero, pensado para tu espacio y estilo.</p>
+              </div>
+            </div>
+
+            <div class="benefit-item reveal">
+              <div class="benefit-icon-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h6M3 15h6M15 9h6M15 15h6"/>
+                </svg>
+              </div>
+              <div class="benefit-text">
+                <h3>Optimización de cada cm²</h3>
+                <p>Aprovechamos rincones, alturas y ángulos que los muebles de catálogo nunca podrían usar.</p>
+              </div>
+            </div>
+
+            <div class="benefit-item reveal">
+              <div class="benefit-icon-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <div class="benefit-text">
+                <h3>Acompañamiento completo</h3>
+                <p>Un asesor dedicado desde la primera llamada hasta el día de la instalación. Siempre disponible.</p>
+              </div>
+            </div>
+
+            <div class="benefit-item reveal">
+              <div class="benefit-icon-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <div class="benefit-text">
+                <h3>Garantía en cada pieza</h3>
+                <p>Materiales duraderos y acabados impecables. Si algo no está perfecto, lo solucionamos.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT ────────────────────────────────────── -->
+  <section id="contacto">
+    <div class="container">
+      <div class="contact-layout">
+        <div class="contact-info reveal">
+          <span class="tag"><span class="accent-line" style="background:var(--accent)"></span>Hablemos</span>
+          <h2>¿Listo para transformar tu espacio?</h2>
+          <p>Cuéntanos tu proyecto y en menos de 24 horas te contactamos con una propuesta sin compromiso.</p>
+          <div class="contact-detail">
+            <a href="https://wa.me/521234567890" target="_blank">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+              WhatsApp · (123) 456-7890
+            </a>
+            <a href="mailto:hola@noristudio.mx">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+              </svg>
+              hola@noristudio.mx
+            </a>
+          </div>
+        </div>
+
+        <div class="form-card reveal">
+          <form id="contactForm" onsubmit="submitForm(event)">
+            <div class="form-row">
+              <div class="field">
+                <label for="nombre">Nombre completo *</label>
+                <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required />
+              </div>
+              <div class="field">
+                <label for="whatsapp">WhatsApp *</label>
+                <input type="tel" id="whatsapp" name="whatsapp" placeholder="+52 (123) 456-7890" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="tipo">Tipo de mueble *</label>
+                <select id="tipo" name="tipo" required>
+                  <option value="" disabled selected>Selecciona una opción</option>
+                  <option>Closet a medida</option>
+                  <option>Cocina integral</option>
+                  <option>Mueble de TV</option>
+                  <option>Librero</option>
+                  <option>Escritorio</option>
+                  <option>Otro mueble personalizado</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="presupuesto">Presupuesto aproximado</label>
+                <select id="presupuesto" name="presupuesto">
+                  <option value="" disabled selected>Rango de inversión</option>
+                  <option>$10,000 – $25,000 MXN</option>
+                  <option>$25,000 – $50,000 MXN</option>
+                  <option>$50,000 – $100,000 MXN</option>
+                  <option>Más de $100,000 MXN</option>
+                  <option>Aún no lo sé</option>
+                </select>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="mensaje">Cuéntanos tu idea</label>
+              <textarea id="mensaje" name="mensaje" placeholder="¿Qué espacio quieres transformar? Dimensiones, estilo, colores, cualquier detalle es bienvenido..."></textarea>
+            </div>
+            <button type="submit" class="btn-submit">Enviar solicitud</button>
+            <p class="form-note">Te respondemos en menos de 24 horas hábiles. Sin compromiso.</p>
+          </form>
+
+          <div class="form-success" id="formSuccess">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <h3>¡Gracias por contactarnos!</h3>
+            <p>Recibimos tu solicitud. Un asesor de NORI se pondrá en contacto contigo antes de 24 horas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ─────────────────────────────────────── -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-logo">NORI <span style="font-family:var(--f-body);font-size:.65rem;letter-spacing:.22em;font-weight:300;color:var(--gray-3)"> · MUEBLE STUDIO</span></div>
+      <p>© 2025 NORI Mueble Studio · Todos los derechos reservados</p>
+      <p style="color:var(--gray-3)">Diseño · Fabricación · Instalación</p>
+    </div>
+  </footer>
+
+  <!-- ── WHATSAPP FLOAT ─────────────────────────────── -->
+  <a class="wa-float" href="https://wa.me/521234567890" target="_blank" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+    </svg>
+  </a>
+
+  <!-- ── SCRIPTS ────────────────────────────────────── -->
+  <script>
+    // Nav scroll effect
+    const nav = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Form submit
+    function submitForm(e) {
+      e.preventDefault();
+      document.getElementById('contactForm').style.display = 'none';
+      document.getElementById('formSuccess').style.display = 'block';
+    }
+
+    // Mobile menu (simple toggle for nav links)
+    function toggleMenu() {
+      const links = document.querySelector('.nav-links');
+      const cta = document.querySelector('.nav-cta');
+      if (!links) return;
+      const open = links.style.display === 'flex';
+      links.style.cssText = open ? '' : 'display:flex;flex-direction:column;position:fixed;top:70px;right:0;background:var(--white);padding:24px 40px;gap:20px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:99;';
+      if (cta) cta.style.display = open ? '' : 'block';
+    }
+  </script>
+</body>
+</html>
